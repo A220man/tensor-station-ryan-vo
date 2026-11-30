@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-inference-validation
+workflow-graph-editor
 
 ## Roadmap
 
@@ -42,14 +42,19 @@ Tests: `backend/tests/test_inference.py`
 
 ### workflow-graph-editor — Node-based Workflow Graph Editor
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Canvas with pan/zoom
-- Add/remove nodes
-- Connect nodes with edges
-- Save/load workflow JSON
-- Execute workflow via backend API
+- Add nodes via drag-and-drop from palette
+- Remove selected node via properties panel
+- Connect nodes with edges - pending
+- Save/load workflow JSON - pending backend response-shape fix
+- Execute workflow via backend API - pending
+
+Implementation: `frontend/src/canvas/viewport.ts, frontend/src/App.tsx`, `frontend/src/canvas/nodes.ts`
+
+Tests: `frontend/src/canvas/viewport.test.ts`, `frontend/src/canvas/nodes.test.ts`
 
 ### model-management — Model Loading and Caching
 

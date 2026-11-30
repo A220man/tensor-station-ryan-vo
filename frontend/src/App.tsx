@@ -1,9 +1,10 @@
-import { useState, useCallback, useEffect } from 'react'
-import { workflowApi } from '../api/client'
+import { useState, useCallback, useRef } from 'react'
+import { workflowApi } from './api/client'
 import { Node, Edge, addEdge, Connection, ReactFlow, Background, Controls, MiniMap, useNodesState, useEdgesState, MarkerType } from 'reactflow'
 import 'reactflow/dist/style.css'
 import './App.css'
 import { clampViewport, MIN_ZOOM, MAX_ZOOM, Viewport } from './canvas/viewport'
+import { createNodeFromDrop } from './canvas/nodes'
 
 const initialNodes: Node[] = [
   { id: '1', type: 'input', position: { x: 250, y: 50 }, data: { label: 'Checkpoint Loader' } },
@@ -36,6 +37,7 @@ export default function App() {
   }, [])
 
   const onMove = useCallback((_evt: unknown, viewport: Viewport) => {
+    viewportRef.current = viewport
     // Clamp pan/zoom to keep the canvas within usable bounds.
     const clamped = clampViewport(viewport, { width: 4000, height: 3000 })
     if (clamped.zoom !== viewport.zoom || clamped.x !== viewport.x || clamped.y !== viewport.y) {
@@ -44,6 +46,29 @@ export default function App() {
     }
     return undefined
   }, [])
+
+  // Track the latest viewport so drop coordinates can be converted to flow space.
+  const viewportRef = useRef<Viewport>({ x: 0, y: 0, zoom: 1 })
+  const wrapperRef = useRef<HTMLDivElement>(null)
+
+  const onDragOver = useCallback((evt: React.DragEvent) => {
+    evt.preventDefault()
+    evt.dataTransfer.dropEffect = 'move'
+  }, [])
+
+  const onDrop = useCallback((evt: React.DragEvent) => {
+    evt.preventDefault()
+    const type = evt.dataTransfer.getData('application/tensorstation-node') || evt.dataTransfer.getData('text/plain')
+    const rect = wrapperRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const vp = viewportRef.current
+    const position = {
+      x: (evt.clientX - rect.left - vp.x) / vp.zoom,
+      y: (evt.clientY - rect.top - vp.y) / vp.zoom,
+    }
+    const node = createNodeFromDrop(type, position, Date.now())
+    if (node) setNodes((nds) => nds.concat(node))
+  }, [setNodes])
 
     const saveWorkflow = useCallback(async () => {
     const workflow = {
@@ -114,30 +139,30 @@ export default function App() {
         <aside className="sidebar">
           <h2>Nodes</h2>
           <div className="node-palette">
-            <div className="palette-item" draggable={true} data-node-type="checkpoint_loader">
+            <div className="palette-item" draggable={true} onDragStart={(e) => e.dataTransfer.setData("application/tensorstation-node", "checkpoint_loader")} data-node-type="checkpoint_loader">
               Checkpoint Loader
             </div>
-            <div className="palette-item" draggable={true} data-node-type="clip_encode">
+            <div className="palette-item" draggable={true} onDragStart={(e) => e.dataTransfer.setData("application/tensorstation-node", "clip_encode")} data-node-type="clip_encode">
               CLIP Text Encode
             </div>
-            <div className="palette-item" draggable={true} data-node-type="ksampler">
+            <div className="palette-item" draggable={true} onDragStart={(e) => e.dataTransfer.setData("application/tensorstation-node", "ksampler")} data-node-type="ksampler">
               KSampler
             </div>
-            <div className="palette-item" draggable={true} data-node-type="vae_decode">
+            <div className="palette-item" draggable={true} onDragStart={(e) => e.dataTransfer.setData("application/tensorstation-node", "vae_decode")} data-node-type="vae_decode">
               VAE Decode
             </div>
-            <div className="palette-item" draggable={true} data-node-type="save_image">
+            <div className="palette-item" draggable={true} onDragStart={(e) => e.dataTransfer.setData("application/tensorstation-node", "save_image")} data-node-type="save_image">
               Save Image
             </div>
-            <div className="palette-item" draggable={true} data-node-type="lora_loader">
+            <div className="palette-item" draggable={true} onDragStart={(e) => e.dataTransfer.setData("application/tensorstation-node", "lora_loader")} data-node-type="lora_loader">
               LoRA Loader
             </div>
-            <div className="palette-item" draggable={true} data-node-type="controlnet">
+            <div className="palette-item" draggable={true} onDragStart={(e) => e.dataTransfer.setData("application/tensorstation-node", "controlnet")} data-node-type="controlnet">
               ControlNet
             </div>
           </div>
         </aside>
-        <main className="canvas-wrapper">
+        <main className="canvas-wrapper" ref={wrapperRef} onDrop={onDrop} onDragOver={onDragOver}>
           <ReactFlow
             nodes={nodes}
             edges={edges}
