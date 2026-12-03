@@ -90,7 +90,7 @@ export default function App() {
     const loadWorkflow = useCallback(async () => {
     // Try backend first
     try {
-      const workflows = await workflowApi.list({ limit: 1 })
+      const workflows = (await workflowApi.list({ limit: 1 })).data
       if (workflows && workflows.length > 0) {
         const workflow = workflows[0]
         setNodes(workflow.nodes)
