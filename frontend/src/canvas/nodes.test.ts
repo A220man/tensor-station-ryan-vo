@@ -1,4 +1,4 @@
-/// <reference types="vitest/globals" />
+import { describe, it, expect } from 'vitest'
 import { createNodeFromDrop, NODE_LABELS } from './nodes'
 
 describe('createNodeFromDrop', () => {
