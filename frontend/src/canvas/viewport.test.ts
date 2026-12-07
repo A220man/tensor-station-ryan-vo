@@ -1,4 +1,4 @@
-/// <reference types="vitest/globals" />
+import { describe, it, expect } from 'vitest'
 import { clampZoom, clampViewport, MIN_ZOOM, MAX_ZOOM } from './viewport'
 
 describe('clampZoom', () => {
