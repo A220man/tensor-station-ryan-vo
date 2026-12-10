@@ -32,3 +32,17 @@ export function clampViewport(viewport: Viewport, bounds: { width: number; heigh
     y: Math.min(height, Math.max(-height, y)),
   }
 }
+
+/**
+ * Convert screen/click coordinates to flow canvas coordinates,
+ * accounting for current viewport pan and zoom.
+ * Screen origin (0,0) is top-left of the canvas container.
+ * Returns {x, y} in flow space; if zoom is 0 returns the viewport offset.
+ */
+export function screenToFlow(x: number, y: number, viewport: Viewport): { x: number; y: number } {
+  if (viewport.zoom === 0) return { x: viewport.x, y: viewport.y }
+  return {
+    x: (x - viewport.x) / viewport.zoom,
+    y: (y - viewport.y) / viewport.zoom,
+  }
+}
