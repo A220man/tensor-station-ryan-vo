@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clampZoom, clampViewport, MIN_ZOOM, MAX_ZOOM } from './viewport'
+import { clampZoom, clampViewport, MIN_ZOOM, MAX_ZOOM, screenToFlow } from './viewport'
 
 describe('clampZoom', () => {
   it('keeps in-range zoom unchanged', () => {
@@ -46,5 +46,28 @@ describe('clampViewport', () => {
   it('falls back to safe defaults for non-finite input', () => {
     const out = clampViewport({ x: NaN, y: Infinity, zoom: NaN }, bounds)
     expect(out).toEqual({ x: 0, y: 0, zoom: MIN_ZOOM })
+  })
+})
+
+describe('screenToFlow', () => {
+  it('converts screen coordinates to flow coordinates with given viewport', () => {
+    const viewport = { x: 100, y: 50, zoom: 2 }
+    const { x, y } = screenToFlow(300, 250, viewport)
+    expect(x).toBe(100)
+    expect(y).toBe(100)
+  })
+
+  it('handles zero zoom gracefully (avoids division by zero)', () => {
+    const viewport = { x: 0, y: 0, zoom: 0 }
+    const { x, y } = screenToFlow(100, 100, viewport)
+    expect(x).toBe(0)
+    expect(y).toBe(0)
+  })
+
+  it('passes through when viewport is at origin with zoom 1', () => {
+    const viewport = { x: 0, y: 0, zoom: 1 }
+    const { x, y } = screenToFlow(50, 75, viewport)
+    expect(x).toBe(50)
+    expect(y).toBe(75)
   })
 })
