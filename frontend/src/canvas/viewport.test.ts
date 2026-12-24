@@ -70,4 +70,18 @@ describe('screenToFlow', () => {
     expect(x).toBe(50)
     expect(y).toBe(75)
   })
+
+  it('converts screen coordinates to flow coordinates with zoom at MIN_ZOOM', () => {
+    const viewport = { x: 0, y: 0, zoom: MIN_ZOOM }
+    const { x, y } = screenToFlow(100, 100, viewport)
+    expect(x).toBe(100 / MIN_ZOOM)
+    expect(y).toBe(100 / MIN_ZOOM)
+  })
+
+  it('converts screen coordinates to flow coordinates with zoom at MAX_ZOOM', () => {
+    const viewport = { x: 0, y: 0, zoom: MAX_ZOOM }
+    const { x, y } = screenToFlow(100, 100, viewport)
+    expect(x).toBe(100 / MAX_ZOOM)
+    expect(y).toBe(100 / MAX_ZOOM)
+  })
 })
