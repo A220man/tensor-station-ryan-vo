@@ -223,3 +223,29 @@ async def test_queue_inference_missing_workflow_id(client):
     if isinstance(detail, list):
         detail = " ".join(str(e.get("msg", "")) for e in detail)
     assert "required" in detail.lower() or "workflow_id" in detail.lower()
+
+
+@pytest.mark.asyncio
+async def test_queue_inference_empty_model_id(client):
+    # First create a workflow
+    wf_payload = {"name": "Empty Model ID WF", "nodes": [], "edges": []}
+    wf_resp = await client.post("/api/v1/workflows", json=wf_payload)
+    wf_id = wf_resp.json()["id"]
+
+    # Queue inference with empty string model_id (should work, treated as no model)
+    payload = {
+        "workflow_id": wf_id,
+        "model_id": "",  # empty string - should be treated as None/no model
+        "prompt": "a beautiful landscape",
+        "width": 512,
+        "height": 512,
+        "steps": 2,
+        "cfg_scale": 7.0,
+        "sampler": "euler",
+        "scheduler": "normal"
+    }
+    response = await client.post("/api/v1/inference", json=payload)
+    assert response.status_code == 202, f"Expected 202, got {response.status_code}: {response.json()}"
+    data = response.json()
+    assert data["status"] == "queued"
+    assert "execution_id" in data
