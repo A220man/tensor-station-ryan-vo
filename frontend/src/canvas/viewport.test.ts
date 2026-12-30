@@ -84,4 +84,18 @@ describe('screenToFlow', () => {
     expect(x).toBe(100 / MAX_ZOOM)
     expect(y).toBe(100 / MAX_ZOOM)
   })
+
+  it('converts screen coordinates with negative x', () => {
+    const viewport = { x: 100, y: 50, zoom: 2 }
+    const { x, y } = screenToFlow(-50, 250, viewport)
+    expect(x).toBe(-75)
+    expect(y).toBe(100)
+  })
+
+  it('converts screen coordinates with negative y', () => {
+    const viewport = { x: 100, y: 50, zoom: 2 }
+    const { x, y } = screenToFlow(300, -50, viewport)
+    expect(x).toBe(100)
+    expect(y).toBe(-50)
+  })
 })
