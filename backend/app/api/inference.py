@@ -48,7 +48,7 @@ _executions: Dict[str, Dict] = {}
 async def validate_model(request: InferenceRequest) -> Optional[str]:
     """Validate that the model exists in the registry."""
     model_id = request.model_id
-    if model_id is None:
+    if model_id is None or model_id == "":
         return None
     # Import here to avoid circular imports
     from app.api.models import _models
